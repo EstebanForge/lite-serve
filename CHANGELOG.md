@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 - 2026-12-09
+
+macOS release binaries are Developer ID signed and notarized (identifier `xyz.actitud.lite-serve`), so Gatekeeper opens downloads with no right-click override. Release assets are zip archives now: `lserve-macos-universal.zip` (the Apple-notary-submitted artifact), versioned per-arch darwin zips, and unversioned linux zips. `install.sh` moved to the new layout, and releases build on the dev machine via `just release-darwin` (cross-build, sign, notarize).
+
 ## 0.2.1 - 2026-11-06
 
 Every existing directory URL now resolves its own index.php.
