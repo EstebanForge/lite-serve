@@ -9,10 +9,11 @@ BIN="$DEST/lserve"
 os="$(uname -s | tr '[:upper:]' '[:lower:]')"
 arch="$(uname -m)"
 case "$os-$arch" in
-  linux-x86_64)  asset="lserve-linux-amd64" ;;
-  darwin-arm64)  asset="lserve-darwin-arm64" ;;
+  linux-x86_64)  asset="lserve-linux-amd64.zip" ;;
+  linux-aarch64) asset="lserve-linux-arm64.zip" ;;
+  darwin-*)      asset="lserve-macos-universal.zip" ;;
   *)
-    echo "unsupported platform: $os-$arch (linux-amd64 and darwin-arm64 only)" >&2
+    echo "unsupported platform: $os-$arch (linux-amd64, linux-arm64, darwin)" >&2
     exit 1
     ;;
 esac
@@ -22,10 +23,17 @@ mkdir -p "$DEST"
 # latest/download resolves the release without an API request, so
 # unauthenticated API rate limits cannot break installation.
 url="https://github.com/$REPO/releases/latest/download/$asset"
-tmp="$BIN.tmp"
-curl -fsSL "$url" -o "$tmp"
+tmp_zip="$TMPDIR/lserve.zip"
+curl -fsSL "$url" -o "$tmp_zip"
+tmp_dir="$TMPDIR/lserve-install"
+rm -rf "$tmp_dir"
+mkdir -p "$tmp_dir"
+unzip -q "$tmp_zip" -d "$tmp_dir"
+tmp="$tmp_dir/lserve"
+[[ -f "$tmp" ]] || { echo "binary lserve not found in $asset" >&2; exit 1; }
 chmod +x "$tmp"
 mv -f "$tmp" "$BIN"
+rm -rf "$tmp_dir" "$tmp_zip"
 echo "installed $BIN (latest, $asset)"
 
 # Prove which build landed: version includes the build timestamp.
