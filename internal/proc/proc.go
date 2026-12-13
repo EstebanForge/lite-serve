@@ -17,6 +17,27 @@ import (
 
 var ErrNotRunning = errors.New("not running")
 
+// Daemon stdout logs grow without bound; each starts a new generation
+// once the live file exceeds this. .1 plus live bounds a log at ~2x.
+const defaultMaxDaemonLogBytes = 5 << 20
+
+var maxDaemonLogBytes int64 = defaultMaxDaemonLogBytes
+
+// rotateIfLarge renames path to path+".1" (replacing any stale
+// generation) once it exceeds maxBytes. Best effort: logging must never
+// break a daemon start, and Start refuses live daemons so no writer
+// holds the fd during the rename.
+func rotateIfLarge(path string, maxBytes int64) {
+	if maxBytes <= 0 {
+		return
+	}
+	info, err := os.Stat(path)
+	if err != nil || !info.Mode().IsRegular() || info.Size() <= maxBytes {
+		return
+	}
+	_ = os.Rename(path, path+".1")
+}
+
 // Start launches bin with args, detached from the calling terminal,
 // logging to logFile, recording the pid in pidPath. Refuses when the
 // pidfile already names a live process. Returns once the process is
@@ -26,6 +47,8 @@ func Start(bin string, args []string, pidPath, logFile string) error {
 		return fmt.Errorf("already running (pidfile %s)", pidPath)
 	}
 	_ = os.Remove(pidPath)
+
+	rotateIfLarge(logFile, maxDaemonLogBytes)
 
 	logf, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
 	if err != nil {

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Daemon logs (`frankenphp.log`, `mailpit.log`, `session-watch.log`) are capped: on daemon start a file over 5 MB rotates to `<name>.1` (previous generation replaced), so each log stays near 10 MB instead of growing for months. Mailpit now launches with an explicit `--max 500` message cap instead of relying on the upstream default.
+
 ## 0.2.2 - 2026-12-09
 
 macOS release binaries are Developer ID signed and notarized (identifier `xyz.actitud.lite-serve`), so Gatekeeper opens downloads with no right-click override. Release assets are zip archives now: `lserve-macos-universal.zip` (the Apple-notary-submitted artifact), versioned per-arch darwin zips, and unversioned linux zips. `install.sh` moved to the new layout, and releases build on the dev machine via `just release-darwin` (cross-build, sign, notarize).

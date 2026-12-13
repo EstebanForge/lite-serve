@@ -39,6 +39,8 @@ func (m *Mailpit) Start() error {
 	if err := proc.Start(m.BinPath, []string{
 		"--listen", "127.0.0.1:" + strconv.Itoa(m.UIPort),
 		"--smtp", "127.0.0.1:" + strconv.Itoa(m.SMTPPort),
+		// Pin the store cap rather than trusting the upstream default to stay put.
+		"--max", "500",
 		// auth is off unless configured; loopback bind keeps it local
 	}, m.pidPath(), filepath.Join(m.LogDir, "mailpit.log")); err != nil {
 		return err
